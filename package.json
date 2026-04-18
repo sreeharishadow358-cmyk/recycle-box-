@@ -1,0 +1,8 @@
+{
+  "name": "wota-box-system",
+  "version": "1.0.0",
+  "description": "Root package for WOTA BOX to run both frontend and backend easily",
+  "scripts": {
+    "dev": "npx -y concurrently \"cd backend && node server.js\" \"npx -y serve frontend -l 5000\""
+  }
+}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOTA BOX - High-End Smart Decision UI</title>
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.1.0"></script>
+    
+    <!-- jsPDF for PDF Report Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- Feature 3: Floating Intelligent Alert Bar -->
+    <div id="floating-alert" class="floating-alert hidden">
+        <div class="alert-pulse-bg"></div>
+        <div class="alert-content-wrapper">
+            <div class="alert-icon">
+                <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+            </div>
+            <div class="alert-main-text">
+                <h3>HIGH CONTAMINATION DETECTED</h3>
+                <p id="alert-reason">TDS: -- ppm | Turbidity: -- NTU</p>
+            </div>
+            <div class="alert-actions">
+                <div class="suggestion"><i class="fa-solid fa-filter"></i> Use Filtration</div>
+                <div class="suggestion"><i class="fa-solid fa-ban"></i> Avoid Reuse</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Top Navigation / Header -->
+        <header>
+            <div class="header-left">
+                <div class="logo-icon-bg">
+                    <i class="fa-solid fa-droplet icon-blue"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>WOTA BOX <span class="badge">AI PRO</span></h1>
+                    <p class="subtitle">Smart Water Quality Decision System</p>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <!-- Feature 4: Download PDF Report -->
+                <button id="download-pdf-btn" class="btn-outline">
+                    <i class="fa-solid fa-file-pdf"></i> Download Report
+                </button>
+                <div id="status-indicator" class="status-indicator connected">
+                    <span class="dot"></span> <span id="status-text">Live</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            
+            <!-- Feature 1: Hero Result Panel -->
+            <section class="hero-section" id="hero-section">
+                <div id="hero-card" class="hero-card glass-panel state-grey">
+                    <div class="hero-content">
+                        <div class="hero-icon">
+                            <i id="hero-icon" class="fa-solid fa-microchip fa-4x"></i>
+                        </div>
+                        <div class="hero-text">
+                            <h4 id="hero-status-label">STATUS: AWAITING DATA</h4>
+                            <h1 id="hero-main-message" class="sliding-text">System Initializing...</h1>
+                            <div class="hero-metrics">
+                                <span class="metric-pill" id="hero-tds-pill">TDS: --</span>
+                                <span class="metric-pill" id="hero-turb-pill">Turbidity: --</span>
+                                <span class="metric-pill" id="hero-ph-pill">pH: --</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feature 2: Smart Guideline Filter -->
+            <section class="guidelines-section glass-panel">
+                <div class="section-header">
+                    <div class="header-title">
+                        <h2><i class="fa-solid fa-layer-group"></i> Safe Usage Filter</h2>
+                        <p>Based on current metrics, here is where you can safely use this water:</p>
+                    </div>
+                </div>
+                <div class="guideline-cards" id="guidelines-container">
+                    
+                    <div id="guide-garden" class="g-card green-glow">
+                        <div class="card-status-icon"><i class="fa-solid fa-check-circle"></i></div>
+                        <i class="fa-solid fa-seedling fa-2x"></i>
+                        <h4>Gardening</h4>
+                        <div class="limit-badge">TDS < 300</div>
+                    </div>
+                    
+                    <div id="guide-floor" class="g-card yellow-glow">
+                        <div class="card-status-icon"><i class="fa-solid fa-check-circle"></i></div>
+                        <i class="fa-solid fa-broom fa-2x"></i>
+                        <h4>Floor Cleaning</h4>
+                        <div class="limit-badge">TDS < 600</div>
+                    </div>
+                    
+                    <div id="guide-wash" class="g-card orange-glow">
+                        <div class="card-status-icon"><i class="fa-solid fa-check-circle"></i></div>
+                        <i class="fa-solid fa-shirt fa-2x"></i>
+                        <h4>Secondary Wash</h4>
+                        <div class="limit-badge">TDS < 900</div>
+                    </div>
+                    
+                    <div id="guide-toilet" class="g-card red-glow">
+                        <div class="card-status-icon"><i class="fa-solid fa-check-circle"></i></div>
+                        <i class="fa-solid fa-toilet fa-2x"></i>
+                        <h4>Toilet Use</h4>
+                        <div class="limit-badge">TDS < 2000</div>
+                    </div>
+                    
+                    <div id="guide-none" class="g-card grey-glow">
+                        <div class="card-status-icon"><i class="fa-solid fa-xmark-circle"></i></div>
+                        <i class="fa-solid fa-ban fa-2x"></i>
+                        <h4>Not Suitable</h4>
+                        <div class="limit-badge">TDS > 2000</div>
+                    </div>
+                    
+                </div>
+            </section>
+
+            <div class="metrics-analysis-wrapper">
+                <!-- Real-time Metrics Panels -->
+                <section class="metrics">
+                    <div class="card glass-panel metric-card">
+                        <div class="metric-header">
+                            <div class="icon-circle bg-blue"><i class="fa-solid fa-water"></i></div>
+                            <h3>TDS Level</h3>
+                        </div>
+                        <div class="metric-body">
+                            <span id="tds" class="value">0</span><span class="unit">ppm</span>
+                        </div>
+                    </div>
+
+                    <div class="card glass-panel metric-card">
+                        <div class="metric-header">
+                            <div class="icon-circle bg-gray"><i class="fa-solid fa-smog"></i></div>
+                            <h3>Turbidity</h3>
+                        </div>
+                        <div class="metric-body">
+                            <span id="turbidity" class="value">0</span><span class="unit">NTU</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Feature 5: Enhanced pH Image Analysis UI -->
+                <section class="ph-analysis">
+                    <div class="card glass-panel analysis-card">
+                        <div class="analysis-header">
+                            <h3><i class="fa-solid fa-camera"></i> pH Test Strip Analysis</h3>
+                            <span class="ai-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Vision</span>
+                        </div>
+                        
+                        <div class="analysis-grid">
+                            <div class="upload-zone" id="upload-zone">
+                                <input type="file" id="ph-image-input" accept="image/*" hidden>
+                                <div class="upload-content" id="upload-content">
+                                    <i class="fa-solid fa-cloud-arrow-up fa-2x"></i>
+                                    <p>Drag & drop image here</p>
+                                </div>
+                                <img id="image-preview" class="hidden" alt="pH Preview">
+                            </div>
+                            
+                            <div class="analysis-action">
+                                <button id="analyze-btn" class="btn-primary" disabled>Analyze</button>
+                                <div id="analysis-output" class="analysis-output hidden">
+                                    <div class="ph-result-display">
+                                        <span id="extracted-ph" class="ph-value">--</span>
+                                        <span class="unit">pH</span>
+                                    </div>
+                                    <div id="ph-status" class="status-badge">Processing...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Feature 6: Enhanced Chart Visualization -->
+            <section class="charts-section">
+                <div class="card glass-panel chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fa-solid fa-chart-area"></i> Live Quality Trends & Zones</h3>
+                        <p class="timestamp" id="timestamp">Last ping: --</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="qualityChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
