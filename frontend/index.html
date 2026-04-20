@@ -40,6 +40,61 @@
         </div>
     </div>
 
+    <!-- Feature 1 & 4: Decision Explanation Modal -->
+    <div id="decision-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <button id="close-modal" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i id="modal-icon" class="fa-solid fa-circle-info fa-2x"></i>
+                <h2 id="modal-title">Category Name</h2>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Visual Explanation Bar -->
+                <div class="visual-bar-container">
+                    <div class="bar-labels">
+                        <span class="bar-label">Current TDS Level</span>
+                        <span id="modal-tds-val" class="bar-val">-- ppm</span>
+                    </div>
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-track">
+                            <div class="zone safe"></div>
+                            <div class="zone moderate"></div>
+                            <div class="zone high"></div>
+                        </div>
+                        <div class="progress-indicator" id="tds-progress-indicator"></div>
+                        <div class="zone-labels">
+                            <span>Safe (&lt;300)</span>
+                            <span>Moderate (300-900)</span>
+                            <span>High (&gt;900)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explanation-section">
+                    <h3><i class="fa-solid fa-clipboard-question"></i> Why this category?</h3>
+                    <p id="modal-why">Explanation goes here...</p>
+                </div>
+
+                <div class="explanation-section">
+                    <h3><i class="fa-solid fa-chart-simple"></i> Parameters Breakdown</h3>
+                    <ul id="modal-breakdown" class="breakdown-list"></ul>
+                </div>
+
+                <div class="explanation-grid">
+                    <div class="explanation-section restrictions-box">
+                        <h3 class="text-red"><i class="fa-solid fa-triangle-exclamation"></i> Restrictions</h3>
+                        <ul id="modal-restrictions" class="restriction-list"></ul>
+                    </div>
+                    <div class="explanation-section recommendations-box">
+                        <h3 class="text-green"><i class="fa-solid fa-lightbulb"></i> Recommendations</h3>
+                        <ul id="modal-recommendations" class="recommendation-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="container">
         <!-- Top Navigation / Header -->
         <header>
@@ -204,6 +259,33 @@
                 </div>
             </section>
         </main>
+    </div>
+    
+    <!-- Feature 2: AI Mini Chatbot -->
+    <div class="chatbot-container">
+        <div id="chat-window" class="chat-window glass-panel hidden">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <i class="fa-solid fa-robot"></i> WOTA AI
+                </div>
+                <button id="close-chat" class="close-btn-small"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="message ai-message">Hello! I'm your WOTA AI assistant. How can I help you analyze the current water quality?</div>
+            </div>
+            <div class="quick-questions">
+                <button class="quick-q">Can I use this for plants?</button>
+                <button class="quick-q">Why not suitable for gardening?</button>
+                <button class="quick-q">How to improve water quality?</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask a question..." autocomplete="off" />
+                <button id="send-chat" class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <button id="chat-toggle-btn" class="chat-toggle-btn glass-panel pulse-anim">
+            <i class="fa-solid fa-message"></i> Ask WOTA AI
+        </button>
     </div>
     
     <script src="app.js"></script>

@@ -21,11 +21,33 @@ const floatingAlert = document.getElementById('floating-alert');
 const alertReason = document.getElementById('alert-reason');
 
 // Guideline Elements (Feature 2)
+const guideCards = document.querySelectorAll('.g-card');
 const guideGarden = document.getElementById('guide-garden');
 const guideFloor = document.getElementById('guide-floor');
 const guideWash = document.getElementById('guide-wash');
 const guideToilet = document.getElementById('guide-toilet');
 const guideNone = document.getElementById('guide-none');
+
+// Modal Elements (Feature 1 & 4)
+const decisionModal = document.getElementById('decision-modal');
+const closeModalBtn = document.getElementById('close-modal');
+const modalTitle = document.getElementById('modal-title');
+const modalIcon = document.getElementById('modal-icon');
+const modalWhy = document.getElementById('modal-why');
+const modalBreakdown = document.getElementById('modal-breakdown');
+const modalRestrictions = document.getElementById('modal-restrictions');
+const modalRecommendations = document.getElementById('modal-recommendations');
+const modalTdsVal = document.getElementById('modal-tds-val');
+const tdsProgressIndicator = document.getElementById('tds-progress-indicator');
+
+// Chatbot Elements (Feature 2)
+const chatToggleBtn = document.getElementById('chat-toggle-btn');
+const chatWindow = document.getElementById('chat-window');
+const closeChatBtn = document.getElementById('close-chat');
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+const sendChatBtn = document.getElementById('send-chat');
+const quickQs = document.querySelectorAll('.quick-q');
 
 // Chart Setup (Feature 6)
 const ctx = document.getElementById('qualityChart').getContext('2d');
@@ -142,12 +164,12 @@ const updateGuidelineFilter = (tds, turbidity) => {
     if (tds >= 900) guideWash.classList.add('hidden-card');
 };
 
-// Feature 3: Intelligent Alert System
+// Feature 3 & 5: Intelligent Contextual Alert System
 const handleAlerts = (tds, turbidity) => {
     if (tds > 1000 || turbidity > 20) {
         let reasons = [];
-        if (tds > 1000) reasons.push(`TDS: ${tds} ppm`);
-        if (turbidity > 20) reasons.push(`Turbidity: ${turbidity} NTU`);
+        if (tds > 1000) reasons.push(`High TDS detected (${tds} ppm). Not suitable for plants due to salt accumulation.`);
+        if (turbidity > 20) reasons.push(`High Turbidity (${turbidity} NTU) indicates suspended solids. Requires filtration.`);
         
         alertReason.textContent = reasons.join('  |  ');
         floatingAlert.classList.remove('hidden');
@@ -280,6 +302,23 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
     doc.setTextColor(255, 255, 255);
     doc.text(state.text, 30, 158);
     
+    // Feature 6: Report Enhancement
+    doc.setTextColor(30, 30, 30);
+    doc.setFont("helvetica", "bold");
+    doc.text("Detailed Breakdown", 20, 185);
+    
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(12);
+    doc.text(`Why: Classified as ${state.severity} risk based on TDS of ${currentDataSnapshot.tds} ppm and Turbidity of ${currentDataSnapshot.turbidity} NTU.`, 20, 195);
+    doc.text(`Suggested Usage: ${state.text}.`, 20, 205);
+    
+    let riskFactor = "None detected.";
+    if(state.severity === 'HIGH') riskFactor = "Severe scaling, plant salt damage, health risks if consumed.";
+    else if(state.severity === 'MODERATE') riskFactor = "Minor scaling, unsafe for sensitive plants.";
+    
+    doc.text(`Risk Factors: ${riskFactor}`, 20, 215);
+    doc.text(`Improvement Tips: Use RO filtration to lower TDS. Use sand filters for Turbidity.`, 20, 225);
+    
     // Footer
     doc.setTextColor(150, 150, 150);
     doc.setFontSize(10);
@@ -347,4 +386,156 @@ analyzeBtn.addEventListener('click', () => {
         analyzeBtn.textContent = 'Analyze New Strip';
         analyzeBtn.disabled = false;
     }, 1500);
+});
+
+// ==========================================
+// Feature 1 & 4: Modal & Card Interaction Logic
+// ==========================================
+
+// Ripple effect function
+function createRipple(event, element) {
+    const circle = document.createElement('span');
+    const diameter = Math.max(element.clientWidth, element.clientHeight);
+    const radius = diameter / 2;
+    circle.style.width = circle.style.height = `${diameter}px`;
+    circle.style.left = `${event.clientX - element.getBoundingClientRect().left - radius}px`;
+    circle.style.top = `${event.clientY - element.getBoundingClientRect().top - radius}px`;
+    circle.classList.add('ripple');
+    const ripple = element.querySelector('.ripple');
+    if (ripple) { ripple.remove(); }
+    element.appendChild(circle);
+}
+
+// Modal Content Data
+const categoryData = {
+    'guide-garden': { title: 'Gardening', icon: 'fa-seedling', maxTds: 300, 
+        restrictions: ['Not suitable for drinking'], recs: ['Use for watering plants', 'Ensure soil drainage'] },
+    'guide-floor': { title: 'Floor Cleaning', icon: 'fa-broom', maxTds: 600, 
+        restrictions: ['Not suitable for drinking', 'Not for sensitive plants (salt buildup)'], recs: ['Use for hard floors', 'Safe for tiles'] },
+    'guide-wash': { title: 'Secondary Wash', icon: 'fa-shirt', maxTds: 900, 
+        restrictions: ['Not for drinking', 'Not for plants', 'May leave minor spots on glass'], recs: ['Use for vehicle wash', 'Use for outdoor equipment'] },
+    'guide-toilet': { title: 'Toilet Use', icon: 'fa-toilet', maxTds: 2000, 
+        restrictions: ['Strictly non-potable', 'Do not use for plants/washing'], recs: ['Flushing only', 'Use pipe anti-scaling agents if TDS > 1500'] },
+    'guide-none': { title: 'Not Suitable', icon: 'fa-ban', maxTds: 9999, 
+        restrictions: ['Severe health risk if consumed', 'Damages soil', 'Scales pipes severely'], recs: ['Use Heavy RO filtration', 'Discard safely'] }
+};
+
+guideCards.forEach(card => {
+    card.addEventListener('click', function(e) {
+        if(this.classList.contains('hidden-card')) return;
+        createRipple(e, this);
+        
+        setTimeout(() => openModal(this.id), 300);
+    });
+});
+
+function openModal(cardId) {
+    if(!currentDataSnapshot) return;
+    const data = categoryData[cardId];
+    const currentTds = currentDataSnapshot.tds;
+    const currentTurb = currentDataSnapshot.turbidity;
+    
+    modalTitle.textContent = data.title;
+    modalIcon.className = `fa-solid ${data.icon} fa-2x`;
+    
+    // Progress Bar Indicator (Feature 4)
+    modalTdsVal.textContent = `${currentTds} ppm`;
+    let percent = (currentTds / 1200) * 100;
+    if(percent > 100) percent = 100;
+    tdsProgressIndicator.style.left = `${percent}%`;
+    
+    // Why text
+    let whyText = `TDS is ${currentTds} ppm `;
+    if(currentTds <= data.maxTds) {
+        whyText += `which is within the safe limit (${data.maxTds} ppm) for ${data.title}. `;
+    } else {
+        whyText += `which exceeds the safe limit (${data.maxTds} ppm) for ${data.title}. `;
+    }
+    if(currentTurb > 20) {
+        whyText += `However, high turbidity (${currentTurb} NTU) might cause issues.`;
+    } else {
+        whyText += `Turbidity is acceptable (${currentTurb} NTU).`;
+    }
+    modalWhy.textContent = whyText;
+    
+    // Breakdown
+    modalBreakdown.innerHTML = `
+        <li><strong>TDS:</strong> ${currentTds} ppm &rarr; ${currentTds < 300 ? 'Good' : (currentTds < 900 ? 'Moderate' : 'High')}</li>
+        <li><strong>Turbidity:</strong> ${currentTurb} NTU &rarr; ${currentTurb < 5 ? 'Clear' : (currentTurb < 20 ? 'Acceptable' : 'Cloudy')}</li>
+    `;
+    
+    // Restrictions & Recs
+    modalRestrictions.innerHTML = data.restrictions.map(r => `<li>${r}</li>`).join('');
+    modalRecommendations.innerHTML = data.recs.map(r => `<li>${r}</li>`).join('');
+    
+    decisionModal.classList.remove('hidden');
+}
+
+closeModalBtn.addEventListener('click', () => decisionModal.classList.add('hidden'));
+decisionModal.addEventListener('click', (e) => {
+    if(e.target === decisionModal) decisionModal.classList.add('hidden');
+});
+
+// ==========================================
+// Feature 2: AI Mini Chatbot Logic
+// ==========================================
+
+chatToggleBtn.addEventListener('click', () => {
+    chatWindow.classList.toggle('hidden');
+    chatToggleBtn.classList.remove('pulse-anim'); // Stop pulsating once opened
+});
+closeChatBtn.addEventListener('click', () => {
+    chatWindow.classList.add('hidden');
+});
+
+function addMessage(text, isUser = false) {
+    const msg = document.createElement('div');
+    msg.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+    msg.textContent = text;
+    chatMessages.appendChild(msg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function handleUserQuery(query) {
+    if(!query.trim()) return;
+    addMessage(query, true);
+    chatInput.value = '';
+    
+    setTimeout(() => {
+        const lowerQ = query.toLowerCase();
+        let response = "I'm not sure about that. Try asking about plants, quality improvement, or restrictions.";
+        
+        if(!currentDataSnapshot) {
+            response = "I am currently waiting for live data. Please try again in a moment.";
+        } else {
+            const tds = currentDataSnapshot.tds;
+            const turb = currentDataSnapshot.turbidity;
+            
+            if(lowerQ.includes('plant') || lowerQ.includes('garden')) {
+                if(tds > 300) {
+                    response = `Your current TDS is ${tds} ppm, which is too high for plants. High salts will accumulate in the soil, causing osmotic stress and leaf burn. I recommend using it for floor cleaning instead.`;
+                } else {
+                    response = `Yes! With a TDS of ${tds} ppm, the water is perfectly safe for watering plants without causing salt buildup.`;
+                }
+            } else if(lowerQ.includes('improve') || lowerQ.includes('filter') || lowerQ.includes('quality')) {
+                response = `To improve water quality: ` + 
+                           (tds > 300 ? `Use Reverse Osmosis (RO) to reduce TDS from ${tds} ppm. ` : `TDS (${tds} ppm) is already good. `) +
+                           (turb > 5 ? `Use a sediment/sand filter to clear the ${turb} NTU turbidity.` : `Turbidity is fine.`);
+            } else if(lowerQ.includes('drink')) {
+                response = `Never use this water for drinking unless properly treated with RO and UV. Current TDS is ${tds} ppm.`;
+            } else if(lowerQ.includes('why') || lowerQ.includes('suitable') || lowerQ.includes('use')) {
+                 response = `Based on a TDS of ${tds} ppm and Turbidity of ${turb} NTU, this water is best suited for ${getDecisionState(tds, turb).text}. High dissolved solids restrict finer uses.`;
+            }
+        }
+        
+        addMessage(response, false);
+    }, 600);
+}
+
+sendChatBtn.addEventListener('click', () => handleUserQuery(chatInput.value));
+chatInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleUserQuery(chatInput.value); });
+quickQs.forEach(btn => {
+    btn.addEventListener('click', () => {
+        handleUserQuery(btn.textContent);
+    });
 });
